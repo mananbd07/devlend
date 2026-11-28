@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   IndianRupee,
+  Loader2,
   MapPin,
   PlusCircle,
   Search,
@@ -15,7 +16,9 @@ import {
   Sparkles,
   Star,
   TrendingUp,
+  Wand2,
   X,
+  Zap,
 } from "lucide-react";
 import {
   CATEGORY_META,
@@ -24,6 +27,7 @@ import {
 } from "@/components/CategoryBadge";
 import { useDevLend } from "@/context/DevLendContext";
 import { formatDateRange, isItemBookedOnDate } from "@/lib/dates";
+import type { MatchApiResponse } from "@/lib/matcher";
 import {
   calculateTrustDeposit,
   formatINR,
@@ -46,6 +50,12 @@ const USE_CASE_CHIPS: UseCaseTag[] = [
   "Content",
 ];
 
+const EXAMPLE_TASK_PROMPTS = [
+  "Fine-tune a 7B model this weekend on a budget",
+  "Test my app on iOS 18 and Android",
+  "Build an edge robotics or drone prototype",
+];
+
 export function CatalogClient() {
   const { state, activeUser, todayISO } = useDevLend();
   const [searchQuery, setSearchQuery] = useState("");
@@ -58,6 +68,72 @@ export function CatalogClient() {
   const [availabilityFilter, setAvailabilityFilter] = useState<
     "all" | "available"
   >("all");
+  const [taskPrompt, setTaskPrompt] = useState("");
+  const [isMatching, setIsMatching] = useState(false);
+  const [matchError, setMatchError] = useState<string | null>(null);
+  const [matchResponse, setMatchResponse] = useState<MatchApiResponse | null>(
+    null
+  );
+
+  const runTaskMatcher = async (rawQuery: string) => {
+    const cleanQuery = rawQuery.trim();
+    if (cleanQuery.length < 2) {
+      setMatchError("Enter a short task description (at least 2 characters).");
+      return;
+    }
+
+    setIsMatching(true);
+    setMatchError(null);
+
+    try {
+      const payloadItems = state.items.map((item) => ({
+        id: item.id,
+        title: item.title,
+        category: item.category,
+        specs: item.specs,
+        useCaseTags: item.useCaseTags,
+        dailyRate: item.dailyRate,
+      }));
+
+      const res = await fetch("/api/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: cleanQuery,
+          items: payloadItems,
+          days: 3,
+        }),
+      });
+
+      if (!res.ok) {
+        setMatchError("Could not match gear right now. Try again.");
+        return;
+      }
+
+      const data = (await res.json()) as MatchApiResponse;
+      setMatchResponse(data);
+    } catch {
+      setMatchError("Network issue while matching gear. Try again.");
+    } finally {
+      setIsMatching(false);
+    }
+  };
+
+  const handleTaskSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void runTaskMatcher(taskPrompt);
+  };
+
+  const handleExamplePrompt = (prompt: string) => {
+    setTaskPrompt(prompt);
+    void runTaskMatcher(prompt);
+  };
+
+  const clearMatcher = () => {
+    setMatchResponse(null);
+    setMatchError(null);
+    setTaskPrompt("");
+  };
 
   const impactStats = useMemo(() => {
     const itemById = new Map(state.items.map((item) => [item.id, item]));
@@ -245,6 +321,188 @@ export function CatalogClient() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Describe Your Task (AI Hardware Matcher) */}
+      <section
+        aria-label="AI Hardware Matcher"
+        className="mb-6 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/60 via-white to-emerald-50/40 p-4 shadow-xs sm:p-5"
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-2xs">
+              <Wand2 className="h-3.5 w-3.5" />
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Describe Your Task (AI Hardware Matcher)
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Get top 2–3 workload &amp; budget matches with 3-day weekend INR
+                estimates
+              </p>
+            </div>
+          </div>
+
+          {matchResponse && (
+            <button
+              type="button"
+              onClick={clearMatcher}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            >
+              <X className="h-3.5 w-3.5" />
+              Clear
+            </button>
+          )}
+        </div>
+
+        <form
+          onSubmit={handleTaskSubmit}
+          className="flex flex-col gap-2 sm:flex-row"
+        >
+          <input
+            type="text"
+            value={taskPrompt}
+            onChange={(e) => {
+              setTaskPrompt(e.target.value);
+              if (matchError) setMatchError(null);
+            }}
+            placeholder='e.g. "Fine-tune a 7B model this weekend on a budget" or "Test my app on iOS 18 and Android"'
+            aria-label="Describe your hardware task"
+            className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <button
+            type="submit"
+            disabled={isMatching || taskPrompt.trim().length < 2}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+          >
+            {isMatching ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Matching...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-3.5 w-3.5" />
+                Match Gear
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Example One-Click Prompt Pills */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium text-slate-500">
+            Try:
+          </span>
+          {EXAMPLE_TASK_PROMPTS.map((example) => (
+            <button
+              key={example}
+              type="button"
+              disabled={isMatching}
+              onClick={() => handleExamplePrompt(example)}
+              className="rounded-full border border-indigo-200/80 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800 disabled:opacity-60"
+            >
+              {example}
+            </button>
+          ))}
+        </div>
+
+        {matchError && (
+          <p role="alert" className="mt-2.5 text-xs font-medium text-rose-700">
+            {matchError}
+          </p>
+        )}
+
+        {/* Highlighted AI / Smart Match Results Panel */}
+        {matchResponse && matchResponse.matches.length > 0 && (
+          <div className="mt-4 border-t border-indigo-100 pt-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-700">
+                Top {matchResponse.matches.length} Recommended Matches
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                  matchResponse.source === "ai"
+                    ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                }`}
+              >
+                {matchResponse.source === "ai" ? (
+                  <>
+                    <Sparkles className="h-3 w-3" />
+                    AI-suggested
+                  </>
+                ) : (
+                  <>
+                    <Zap className="h-3 w-3" />
+                    Smart Match
+                  </>
+                )}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              {matchResponse.matches.map((match) => {
+                const matchedItem = state.items.find((i) => i.id === match.id);
+                if (!matchedItem) return null;
+
+                return (
+                  <div
+                    key={match.id}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+                  >
+                    <div>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <CategoryBadge category={matchedItem.category} />
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                            matchResponse.source === "ai"
+                              ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                              : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          }`}
+                        >
+                          {matchResponse.source === "ai"
+                            ? "AI-suggested"
+                            : "Smart Match"}
+                        </span>
+                      </div>
+
+                      <h3 className="text-sm font-bold leading-snug text-slate-900">
+                        {matchedItem.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                        {match.reason}
+                      </p>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
+                      <div>
+                        <p className="font-mono text-xs font-bold text-slate-900">
+                          {formatINR(matchedItem.dailyRate * 3)}
+                          <span className="font-sans text-[11px] font-normal text-slate-500">
+                            {" "}
+                            / 3d est.
+                          </span>
+                        </p>
+                        <p className="font-mono text-[10px] text-slate-400">
+                          {formatINR(matchedItem.dailyRate)}/day
+                        </p>
+                      </div>
+
+                      <Link
+                        href={`/items/${matchedItem.id}`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-600"
+                      >
+                        View &amp; Book →
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Search & Smart Filtering Toolbar */}
