@@ -1,5 +1,8 @@
 # DevLend — Community Tech-Hardware & Compute Lending
 
+- **Live App:** https://devlend-lovat.vercel.app
+- **GitHub Repo:** https://github.com/mananbd07/devlend
+
 **DevLend** is a peer-to-peer tech-hardware and compute lending platform tailored for India's builder and startup hubs, built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**. Designed around reliability, conflict-free scheduling, and trust-linked escrow verification, it lets engineers rent GPUs, XR headsets, robotics kits, QA device packs, and creator gear with zero backend setup.
 
 ## Features
