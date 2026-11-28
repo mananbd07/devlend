@@ -145,7 +145,7 @@ export function ListHardwareClient() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Form Column */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
           <div className="mb-6 border-b border-slate-100 pb-4">
             <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
               List Community Hardware
@@ -365,7 +365,7 @@ export function ListHardwareClient() {
                     }
                   }}
                   placeholder="Add spec (e.g. 64GB LPDDR5, 275 TOPS AI)"
-                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
                 <button
                   type="button"

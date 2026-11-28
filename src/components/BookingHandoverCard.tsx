@@ -155,7 +155,7 @@ export function BookingHandoverCard({
     returnChecklist.functionalCheckPassed;
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+    <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
       {/* Header Row */}
       <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-start">
         <div className="space-y-1.5">
@@ -349,7 +349,7 @@ export function BookingHandoverCard({
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="rounded-xl border border-indigo-300 bg-white px-4 py-2 font-mono text-xl font-bold tracking-[0.25em] text-indigo-950 shadow-xs">
               {booking.pickupCode}
             </div>
@@ -498,7 +498,7 @@ export function BookingHandoverCard({
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="rounded-xl border border-emerald-300 bg-white px-4 py-2 font-mono text-xl font-bold tracking-[0.25em] text-emerald-950 shadow-xs">
               {booking.returnCode}
             </div>

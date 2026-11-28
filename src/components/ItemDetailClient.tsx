@@ -226,7 +226,7 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left 2 Columns: Hardware Specs, Accessories & Booked Dates */}
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <CategoryBadge category={item.category} />
@@ -389,7 +389,7 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
         </div>
 
         {/* Right Column: INR Pricing, Trust Deposit, Booking Form & Break-Even Calculator */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             {/* Rate & Deposit Header */}
             <div className="flex items-baseline justify-between border-b border-slate-100 pb-4">
@@ -467,8 +467,8 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
               </div>
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="min-w-0">
                     <label
                       htmlFor="startDate"
                       className="mb-1 block text-xs font-semibold text-slate-700"
@@ -489,7 +489,7 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
                       className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="endDate"
                       className="mb-1 block text-xs font-semibold text-slate-700"

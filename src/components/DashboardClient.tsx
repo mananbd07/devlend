@@ -283,7 +283,7 @@ export function DashboardClient() {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 sm:min-w-[390px]">
+          <div className="grid grid-cols-1 gap-2.5 sm:min-w-[390px] sm:grid-cols-3">
             <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-2.5">
               <p className="text-[11px] font-medium uppercase tracking-wider text-emerald-700">
                 Trust Score
@@ -705,7 +705,7 @@ export function DashboardClient() {
                   </Link>
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-slate-200">
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
                       <tr>
