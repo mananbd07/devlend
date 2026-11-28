@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   CheckCircle2,
   Clock,
+  Cpu,
   IndianRupee,
   Loader2,
   MapPin,
@@ -28,11 +29,7 @@ import {
 import { useDevLend } from "@/context/DevLendContext";
 import { formatDateRange, isItemBookedOnDate } from "@/lib/dates";
 import type { MatchApiResponse } from "@/lib/matcher";
-import {
-  calculateTrustDeposit,
-  formatINR,
-  formatTrustReasoning,
-} from "@/lib/pricing";
+import { calculateTrustDeposit, formatINR } from "@/lib/pricing";
 import type { ItemCategory, UseCaseTag } from "@/types/devlend";
 
 const ALL_CATEGORIES: ItemCategory[] = [
@@ -237,96 +234,75 @@ export function CatalogClient() {
     setAvailabilityFilter("all");
   };
 
-  const activeUserReasoning = formatTrustReasoning(
-    activeUser.trustScore,
-    activeUser.completedReturns,
-    activeUser.disputesCount ?? 0
-  );
-
-  const activeUserDepositTier = calculateTrustDeposit(
-    10000,
-    activeUser.trustScore
-  );
-
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Compact Engineering Header & Community Impact Strip */}
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                4-Stage Verified Handover & Escrow
-              </span>
-              {activeUserDepositTier.tierKind === "discount" && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                  <Sparkles className="h-3 w-3" />
-                  {activeUserDepositTier.tierBadgeText}
-                </span>
-              )}
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              India&apos;s Tech-Hardware & Compute Lending Pool
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-              Borrow GPUs, robotics rigs, XR headsets, and QA device packs across
-              Indian tech hubs. Active as{" "}
-              <strong className="text-slate-900">{activeUser.name}</strong>{" "}
-              <span className="font-mono text-xs text-slate-500">
-                ({activeUserReasoning})
-              </span>
-              .
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-7">
+      {/* Full-Width 3-Column Community Impact Stats Strip */}
+      <section
+        aria-label="Community Impact Stats"
+        className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3"
+      >
+        <div className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200/80 border-t-2 border-t-indigo-600 bg-white p-5 shadow-sm transition-all hover:border-indigo-200 hover:shadow-md">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Hardware Shared
+            </p>
+            <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-slate-900">
+              {impactStats.totalItems} Units
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              <span className="font-semibold text-indigo-600">
+                {impactStats.availableCount} open today
+              </span>{" "}
+              • {impactStats.sharedLendsCount} verified lends
             </p>
           </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-indigo-300 shadow-xs">
+            <Cpu className="h-5 w-5" />
+          </span>
+        </div>
 
-          {/* Home Page Impact Strip */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:min-w-[490px]">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Hardware Shared
-              </p>
-              <p className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-900">
-                {impactStats.totalItems} Units
-              </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                {impactStats.availableCount} open today •{" "}
-                {impactStats.sharedLendsCount} lends
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-3">
-              <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-                <TrendingUp className="h-3 w-3" />
-                Savings vs. Buying New
-              </p>
-              <p className="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-900">
-                {formatINR(impactStats.estimatedSavings)}
-              </p>
-              <p className="mt-0.5 text-[11px] text-emerald-700">
-                Capex saved by community
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/60 px-3.5 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
-                Verified Handovers
-              </p>
-              <p className="mt-1 font-mono text-xl font-bold tabular-nums text-indigo-950">
-                {impactStats.verifiedHandoversCompleted} Completed
-              </p>
-              <p className="mt-0.5 text-[11px] text-indigo-700">
-                {impactStats.activeInUseCount} active in use now
-              </p>
-            </div>
+        <div className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-200/80 border-t-2 border-t-emerald-600 bg-white p-5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+              Savings vs. Buying New
+            </p>
+            <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-emerald-700">
+              {formatINR(impactStats.estimatedSavings)}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Community capex saved vs. retail
+            </p>
           </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <TrendingUp className="h-5 w-5" />
+          </span>
+        </div>
+
+        <div className="flex items-start justify-between gap-3 rounded-2xl border border-indigo-200/80 border-t-2 border-t-indigo-600 bg-white p-5 shadow-sm transition-all hover:border-indigo-300 hover:shadow-md">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
+              Verified Handovers
+            </p>
+            <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-slate-900">
+              {impactStats.verifiedHandoversCompleted} Completed
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              <span className="font-semibold text-amber-600">
+                {impactStats.activeInUseCount} active in use
+              </span>{" "}
+              • 6-digit escrow
+            </p>
+          </div>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+            <ShieldCheck className="h-5 w-5" />
+          </span>
         </div>
       </section>
 
       {/* Describe Your Task (AI Hardware Matcher) */}
       <section
         aria-label="AI Hardware Matcher"
-        className="mb-6 rounded-2xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/60 via-white to-emerald-50/40 p-4 shadow-xs sm:p-5"
+        className="mb-6 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all hover:border-indigo-200 hover:shadow-md sm:p-5"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -506,7 +482,7 @@ export function CatalogClient() {
       </section>
 
       {/* Search & Smart Filtering Toolbar */}
-      <section className="mb-6 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <section className="mb-6 space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           {/* Search Input */}
           <div className="relative min-w-0 flex-1">
@@ -564,9 +540,9 @@ export function CatalogClient() {
 
           <Link
             href="/list"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
           >
-            <PlusCircle className="h-4 w-4 text-indigo-300" />
+            <PlusCircle className="h-4 w-4 text-indigo-100" />
             <span>List Your Gear</span>
           </Link>
         </div>
@@ -714,7 +690,7 @@ export function CatalogClient() {
             return (
               <article
                 key={item.id}
-                className="group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
+                className="group flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all hover:border-indigo-200 hover:shadow-md"
               >
                 <div>
                   {/* Card Top Metadata */}
@@ -859,7 +835,7 @@ export function CatalogClient() {
 
                     <Link
                       href={`/items/${item.id}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-600"
+                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
                     >
                       <span>
                         {isOwnedByActiveUser ? "View Listing" : "Check & Book"}

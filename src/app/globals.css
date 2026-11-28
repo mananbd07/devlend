@@ -13,7 +13,14 @@
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: radial-gradient(
+    ellipse 85% 32% at 50% 0%,
+    rgba(99, 102, 241, 0.08),
+    rgba(14, 165, 233, 0.04) 48%,
+    transparent 78%
+  );
+  background-repeat: no-repeat;
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }

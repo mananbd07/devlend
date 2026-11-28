@@ -79,7 +79,7 @@ function NavLinksInner({
               variant === "mobile" ? "w-full justify-between" : ""
             } ${
               isActive
-                ? "bg-slate-900 text-white shadow-xs"
+                ? "bg-indigo-600 text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             }`}
           >
@@ -91,7 +91,7 @@ function NavLinksInner({
               <span
                 className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-none ${
                   isActive
-                    ? "bg-indigo-500 text-white"
+                    ? "bg-white/20 text-white"
                     : "bg-indigo-100 text-indigo-700"
                 }`}
               >
