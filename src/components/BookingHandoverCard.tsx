@@ -171,6 +171,11 @@ export function BookingHandoverCard({
                 {booking.depositTierBadge}
               </span>
             )}
+            {booking.department && (
+              <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-700">
+                Cost Center: {booking.department}
+              </span>
+            )}
           </div>
 
           <Link

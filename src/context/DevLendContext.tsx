@@ -21,7 +21,9 @@ import {
   formatTrustReasoning,
 } from "@/lib/pricing";
 import type {
+  ActiveUserId,
   Booking,
+  DepartmentTag,
   DepositStatus,
   DevLendState,
   ExistingBookingRange,
@@ -36,7 +38,7 @@ import type {
   UserProfile,
 } from "@/types/devlend";
 
-const STORAGE_KEY = "devlend_workspace_v2";
+const STORAGE_KEY = "devlend_workspace_v3";
 
 export interface ActionResult<T = undefined> {
   ok: boolean;
@@ -49,6 +51,7 @@ export interface CreateBookingInput {
   startDate: string;
   endDate: string;
   purposeNote?: string;
+  department?: DepartmentTag;
 }
 
 export interface CreateItemInput {
@@ -73,7 +76,7 @@ interface DevLendContextValue {
   toasts: ToastItem[];
   dismissToast: (id: string) => void;
   pushToast: (toast: Omit<ToastItem, "id">) => void;
-  switchRole: (userId: "arjun" | "priya") => void;
+  switchRole: (userId: ActiveUserId) => void;
   createBooking: (input: CreateBookingInput) => ActionResult<Booking>;
   approveBooking: (bookingId: string) => ActionResult<Booking>;
   declineBooking: (bookingId: string) => ActionResult;
@@ -144,7 +147,9 @@ function readInitialClientState(): DevLendState {
         Array.isArray(parsed.items) &&
         Array.isArray(parsed.bookings) &&
         parsed.users &&
-        (parsed.activeUserId === "arjun" || parsed.activeUserId === "priya")
+        (parsed.activeUserId === "arjun" ||
+          parsed.activeUserId === "priya" ||
+          parsed.activeUserId === "user-nimbus")
       ) {
         cachedClientState = {
           activeUserId: parsed.activeUserId,
@@ -246,7 +251,7 @@ export function DevLendProvider({ children }: { children: React.ReactNode }) {
   }, [state.activeUserId, state.users]);
 
   const switchRole = useCallback(
-    (userId: "arjun" | "priya") => {
+    (userId: ActiveUserId) => {
       if (state.activeUserId === userId) return;
       const targetUser = state.users[userId];
       writeClientState({
@@ -353,6 +358,8 @@ export function DevLendProvider({ children }: { children: React.ReactNode }) {
         status: "Pending",
         depositStatus: "Pending Authorization",
         purposeNote: input.purposeNote?.trim() || undefined,
+        department:
+          borrower.accountType === "company" ? input.department : undefined,
         createdAt: new Date().toISOString(),
       };
 

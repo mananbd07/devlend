@@ -25,11 +25,18 @@ export type DepositStatus =
 
 export type ReturnCondition = "same_condition" | "damage_flagged";
 
+export type DepartmentTag = "ML" | "QA" | "Design" | "Infra";
+
+export type AccountType = "individual" | "company";
+
+export type ActiveUserId = "arjun" | "priya" | "user-nimbus";
+
 export interface UserProfile {
   id: string;
   name: string;
   shortName: string;
-  roleLabel: "Borrower" | "Lender";
+  roleLabel: "Borrower" | "Lender" | "Enterprise";
+  accountType: AccountType;
   headline: string;
   trustScore: number;
   completedReturns: number;
@@ -103,6 +110,7 @@ export interface Booking {
   returnCondition?: ReturnCondition;
   damageNotes?: string;
   purposeNote?: string;
+  department?: DepartmentTag;
   createdAt: string;
   approvedAt?: string;
   handedOverAt?: string;
@@ -117,7 +125,7 @@ export interface ToastItem {
 }
 
 export interface DevLendState {
-  activeUserId: "arjun" | "priya";
+  activeUserId: ActiveUserId;
   users: Record<string, UserProfile>;
   items: HardwareItem[];
   bookings: Booking[];

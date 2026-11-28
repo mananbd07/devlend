@@ -37,6 +37,9 @@ import {
   formatINR,
   formatTrustReasoning,
 } from "@/lib/pricing";
+import type { DepartmentTag } from "@/types/devlend";
+
+const DEPARTMENTS: DepartmentTag[] = ["ML", "QA", "Design", "Infra"];
 
 export function ItemDetailClient({ itemId }: { itemId: string }) {
   const { state, activeUser, todayISO, createBooking, pushToast } =
@@ -73,6 +76,7 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
     end: string;
   } | null>(null);
   const [purposeNote, setPurposeNote] = useState("");
+  const [department, setDepartment] = useState<DepartmentTag>("ML");
   const [annualDaysNeeded, setAnnualDaysNeeded] = useState(7);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedBookingId, setSubmittedBookingId] = useState<string | null>(
@@ -178,6 +182,8 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
       startDate,
       endDate,
       purposeNote,
+      department:
+        activeUser.accountType === "company" ? department : undefined,
     });
 
     if (!res.ok) {
@@ -505,6 +511,31 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
                     />
                   </div>
                 </div>
+
+                {activeUser.accountType === "company" && (
+                  <div>
+                    <label
+                      htmlFor="departmentSelect"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Department / Cost Center
+                    </label>
+                    <select
+                      id="departmentSelect"
+                      value={department}
+                      onChange={(e) =>
+                        setDepartment(e.target.value as DepartmentTag)
+                      }
+                      className="w-full rounded-lg border border-indigo-200 bg-indigo-50/50 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    >
+                      {DEPARTMENTS.map((dept) => (
+                        <option key={dept} value={dept}>
+                          {dept} Team
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label
