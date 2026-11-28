@@ -168,6 +168,44 @@ export function DashboardClient() {
       0
     );
 
+    const qualifyingLends = lendingBookings.filter(
+      (b) =>
+        b.status === "Approved" ||
+        b.status === "Active" ||
+        b.status === "Returned"
+    );
+    const totalEarnedLending = qualifyingLends.reduce(
+      (sum, b) => sum + b.totalRent,
+      0
+    );
+    const totalSpendBorrowing = activeCompanyBorrows.reduce(
+      (sum, b) => sum + b.totalRent,
+      0
+    );
+    const netHardwareBalance = totalEarnedLending - totalSpendBorrowing;
+    const offsetPercent =
+      totalSpendBorrowing > 0
+        ? Math.min(
+            100,
+            Math.round((totalEarnedLending / totalSpendBorrowing) * 100)
+          )
+        : totalEarnedLending > 0
+        ? 100
+        : 0;
+    const maxComparisonScale = Math.max(
+      1,
+      totalEarnedLending,
+      totalSpendBorrowing
+    );
+    const earnedBarPercent =
+      totalEarnedLending > 0
+        ? Math.max(4, Math.round((totalEarnedLending / maxComparisonScale) * 100))
+        : 0;
+    const spendBarPercent =
+      totalSpendBorrowing > 0
+        ? Math.max(4, Math.round((totalSpendBorrowing / maxComparisonScale) * 100))
+        : 0;
+
     return {
       totalOwned,
       inUseCount,
@@ -178,8 +216,22 @@ export function DashboardClient() {
       spendByDepartment,
       totalTeamBookings,
       totalTeamSpend,
+      qualifyingLendsCount: qualifyingLends.length,
+      companyBookingsCount: activeCompanyBorrows.length,
+      totalEarnedLending,
+      totalSpendBorrowing,
+      netHardwareBalance,
+      offsetPercent,
+      earnedBarPercent,
+      spendBarPercent,
     };
-  }, [myListedItems, state.bookings, activeUser.id, borrowingBookings]);
+  }, [
+    myListedItems,
+    state.bookings,
+    activeUser.id,
+    borrowingBookings,
+    lendingBookings,
+  ]);
 
   const activeTrustReasoning = formatTrustReasoning(
     activeUser.trustScore,
@@ -388,9 +440,136 @@ export function DashboardClient() {
         )}
       </div>
 
-      {/* ENTERPRISE B2B TAB: FLEET UTILIZATION & TEAM SPEND */}
+      {/* ENTERPRISE B2B TAB: MONTHLY ECONOMICS + FLEET UTILIZATION & TEAM SPEND */}
       {isCompany && activeTab === "enterprise" && (
         <div className="space-y-6">
+          {/* Monthly Hardware Economics: Earned vs. Spend Comparison Strip */}
+          <section
+            aria-label="Monthly Hardware Economics: Earned vs. Spend"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+          >
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                  <TrendingUp className="h-4.5 w-4.5 text-emerald-600" />
+                  Monthly Hardware Economics: Earned vs. Spend
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Real-time P&amp;L offset across {activeUser.name}&apos;s
+                  lending revenue and team hardware borrowing
+                </p>
+              </div>
+              {enterpriseMetrics.netHardwareBalance < 0 ? (
+                <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-800">
+                  {enterpriseMetrics.offsetPercent}% offset by lending
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-800">
+                  100% spend offset
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 border-b border-slate-100 pb-4 md:grid-cols-3">
+              {/* Column 1: Earned from Lending */}
+              <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                  Earned from Lending
+                </p>
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-700">
+                  +{formatINR(enterpriseMetrics.totalEarnedLending)}
+                </p>
+                <p className="mt-1 text-xs text-emerald-800">
+                  {enterpriseMetrics.qualifyingLendsCount} active/completed lend
+                  {enterpriseMetrics.qualifyingLendsCount === 1 ? "" : "s"}
+                </p>
+              </div>
+
+              {/* Column 2: Spent on Borrowing */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Spent on Borrowing
+                </p>
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-indigo-700">
+                  -{formatINR(enterpriseMetrics.totalSpendBorrowing)}
+                </p>
+                <p className="mt-1 text-xs text-slate-600">
+                  {enterpriseMetrics.companyBookingsCount} team booking
+                  {enterpriseMetrics.companyBookingsCount === 1 ? "" : "s"}
+                </p>
+              </div>
+
+              {/* Column 3: Net Monthly Balance */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Net Monthly Balance
+                </p>
+                {enterpriseMetrics.netHardwareBalance >= 0 ? (
+                  <>
+                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-700">
+                      +{formatINR(enterpriseMetrics.netHardwareBalance)} Net
+                      Surplus
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-emerald-700">
+                      Idle fleet covered 100% of team spend
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                      {formatINR(
+                        Math.abs(enterpriseMetrics.netHardwareBalance)
+                      )}{" "}
+                      Net Spend
+                    </p>
+                    <div className="mt-1.5">
+                      <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+                        {enterpriseMetrics.offsetPercent}% offset by lending
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Slim Side-by-Side Comparison Bar */}
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <div className="mb-1 flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-emerald-700">
+                    Earned (Lending)
+                  </span>
+                  <span className="font-mono font-semibold text-slate-700">
+                    {formatINR(enterpriseMetrics.totalEarnedLending)}
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all"
+                    style={{ width: `${enterpriseMetrics.earnedBarPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1 flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-indigo-700">
+                    Spend (Borrowing)
+                  </span>
+                  <span className="font-mono font-semibold text-slate-700">
+                    {formatINR(enterpriseMetrics.totalSpendBorrowing)}
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-indigo-500 transition-all"
+                    style={{ width: `${enterpriseMetrics.spendBarPercent}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Card 1: Fleet Utilization Card */}
             <section
