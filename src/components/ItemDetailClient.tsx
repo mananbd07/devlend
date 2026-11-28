@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeft,
+  Calculator,
   Calendar,
   CheckCircle2,
   Clock,
@@ -72,6 +73,7 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
     end: string;
   } | null>(null);
   const [purposeNote, setPurposeNote] = useState("");
+  const [annualDaysNeeded, setAnnualDaysNeeded] = useState(7);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedBookingId, setSubmittedBookingId] = useState<string | null>(
     null
@@ -138,6 +140,25 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
   const totalRent = days * item.dailyRate;
   const totalWithDeposit = totalRent + depositCalc.finalDeposit;
   const buyVsBorrowSavings = Math.max(0, item.retailPrice - totalRent);
+
+  const breakEvenDays =
+    item.dailyRate > 0 ? Math.floor(item.retailPrice / item.dailyRate) : 0;
+  const sliderMaxDays = Math.min(365, Math.max(breakEvenDays + 30, 60));
+  const effectiveAnnualDays = Math.min(
+    sliderMaxDays,
+    Math.max(1, annualDaysNeeded)
+  );
+  const annualBorrowCost = effectiveAnnualDays * item.dailyRate;
+  const isBorrowCheaper = effectiveAnnualDays < breakEvenDays;
+  const annualSavings = item.retailPrice - annualBorrowCost;
+  const fillPercent = Math.min(
+    100,
+    Math.max(2, Math.round((effectiveAnnualDays / sliderMaxDays) * 100))
+  );
+  const breakEvenPercent = Math.min(
+    100,
+    Math.max(0, Math.round((breakEvenDays / sliderMaxDays) * 100))
+  );
 
   const dateInvalid =
     Boolean(startDate && endDate) &&
@@ -361,9 +382,9 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
           </section>
         </div>
 
-        {/* Right Sticky Column: INR Pricing, Trust Deposit & Booking Form */}
+        {/* Right Column: INR Pricing, Trust Deposit, Booking Form & Break-Even Calculator */}
         <div className="space-y-4">
-          <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             {/* Rate & Deposit Header */}
             <div className="flex items-baseline justify-between border-b border-slate-100 pb-4">
               <div>
@@ -675,6 +696,119 @@ export function ItemDetailClient({ itemId }: { itemId: string }) {
               </div>
             )}
           </div>
+
+          {/* Borrow vs. Buy Break-Even Calculator */}
+          <section
+            aria-label="Borrow vs. Buy Break-Even Calculator"
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Calculator className="h-4 w-4 text-indigo-600" />
+                Borrow vs. Buy Break-Even Calculator
+              </h2>
+              <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                Break-even: Day {breakEvenDays}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <label
+                    htmlFor="annualDaysSlider"
+                    className="font-semibold text-slate-700"
+                  >
+                    Days needed per year (N)
+                  </label>
+                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono font-bold tabular-nums text-indigo-700">
+                    {effectiveAnnualDays}{" "}
+                    {effectiveAnnualDays === 1 ? "day" : "days"}
+                  </span>
+                </div>
+                <input
+                  id="annualDaysSlider"
+                  type="range"
+                  min={1}
+                  max={sliderMaxDays}
+                  value={effectiveAnnualDays}
+                  onChange={(e) =>
+                    setAnnualDaysNeeded(Number(e.target.value))
+                  }
+                  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-indigo-600"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+                <div>
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Annual Borrow Cost
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-slate-900">
+                    {formatINR(annualBorrowCost)}
+                  </p>
+                </div>
+                <div className="border-l border-slate-200 pl-3">
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Retail Buy Price
+                  </p>
+                  <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-slate-900">
+                    {formatINR(item.retailPrice)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Thin visual progress bar relative to break-even day */}
+              <div>
+                <div className="relative h-2 w-full rounded-full bg-slate-200">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      isBorrowCheaper ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                    style={{ width: `${fillPercent}%` }}
+                  />
+                  {breakEvenDays > 0 && breakEvenDays <= sliderMaxDays && (
+                    <span
+                      title={`Break-even threshold: Day ${breakEvenDays}`}
+                      className="absolute -top-0.5 h-3 w-0.5 bg-slate-800"
+                      style={{ left: `${breakEvenPercent}%` }}
+                    />
+                  )}
+                </div>
+                <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-slate-500">
+                  <span>1d</span>
+                  <span>Break-even: Day {breakEvenDays}</span>
+                  <span>{sliderMaxDays}d</span>
+                </div>
+              </div>
+
+              {/* Verdict Line */}
+              <div
+                className={`rounded-xl border px-3 py-2.5 text-xs leading-relaxed ${
+                  isBorrowCheaper
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                    : "border-amber-200 bg-amber-50 text-amber-900"
+                }`}
+              >
+                {isBorrowCheaper ? (
+                  <p>
+                    Borrowing is cheaper until{" "}
+                    <strong>Day {breakEvenDays}</strong> — you save{" "}
+                    <strong className="font-mono">
+                      {formatINR(annualSavings)}
+                    </strong>{" "}
+                    this year.
+                  </p>
+                ) : (
+                  <p>
+                    At <strong>{effectiveAnnualDays} days/year</strong>, buying
+                    new becomes cheaper (break-even is{" "}
+                    <strong>Day {breakEvenDays}</strong>).
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>
